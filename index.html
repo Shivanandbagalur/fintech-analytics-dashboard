@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Dashboard</title>
+    <link rel="icon" type="image/png" href="src/assets/logo.png" />
+    <link rel="stylesheet" href="src/css/styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- SIDEBAR -->
+      <div class="sidebar" id="sidebar">
+        <!-- Logo -->
+        <div class="logo">
+          <!-- Finance Dashboard Logo: bar chart with upward trend line -->
+          <img
+            class="logo-svg"
+            viewBox="0 0 28 28"
+            fill="none"
+            src="src/assets/logo.png"
+          >
+            <!-- Background pill -->
+            <rect
+              width="28"
+              height="28"
+              rx="8"
+              fill="#2ecc8f"
+              fill-opacity="0.15"
+            />
+            <!-- Bar 1 (short) -->
+            <rect
+              x="4"
+              y="16"
+              width="5"
+              height="8"
+              rx="1.5"
+              fill="#2ecc8f"
+              opacity="0.5"
+            />
+            <!-- Bar 2 (medium) -->
+            <rect
+              x="11"
+              y="11"
+              width="5"
+              height="13"
+              rx="1.5"
+              fill="#2ecc8f"
+              opacity="0.75"
+            />
+            <!-- Bar 3 (tall) -->
+            <rect x="18" y="6" width="5" height="18" rx="1.5" fill="#2ecc8f" />
+            <!-- Trend line -->
+            <polyline
+              points="6.5,17 13.5,12 20.5,7"
+              stroke="#ffffff"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity="0.8"
+            />
+            <!-- Trend dot -->
+            <circle cx="20.5" cy="7" r="1.5" fill="#ffffff" opacity="0.9" />
+          </>
+  <div className="logo-text">
+    <span className="brand-main">zorvyn</span>
+    <p style="font-size: 10px; padding-left: 57px">    fintech</p>
+  </div>
+
+  <!-- <div className="logo">
+  <div className="logo-text">
+    <span className="brand-main">zorvyn<sub style="font-size: small;">fintech</sub></span>
+  </div>
+</div> -->
+        </div>
+
+        <!-- Role Selector -->
+        <div class="role-selector">
+          <div class="role-label">Current Role</div>
+          <select
+            class="role-select"
+            id="roleSelect"
+            onchange="setRole(this.value)"
+          >
+            <option value="admin">Admin</option>
+            <option value="viewer">Viewer</option>
+          </select>
+          <div class="role-badge badge-admin" id="roleBadge">★ Admin</div>
+        </div>
+
+        <div style="height: 16px"></div>
+
+        <!-- Nav -->
+        <div class="nav-section">Main</div>
+        <button
+          class="nav-item active"
+          id="nav-dashboard"
+          onclick="showPage('dashboard', this)"
+        >
+          <span class="nav-icon">◈</span>Dashboard
+        </button>
+        <button
+          class="nav-item"
+          id="nav-transactions"
+          onclick="showPage('transactions', this)"
+        >
+          <span class="nav-icon">⇄</span>Transactions
+        </button>
+        <button
+          class="nav-item"
+          id="nav-insights"
+          onclick="showPage('insights', this)"
+        >
+          <span class="nav-icon">◉</span>Insights
+        </button>
+
+        <div style="height: 12px"></div>
+        <div class="nav-section">Account</div>
+        <button
+          class="nav-item"
+          id="nav-settings"
+          onclick="showPage('settings', this)"
+        >
+          <span class="nav-icon">⊙</span>Settings
+        </button>
+
+        <div style="flex: 1"></div>
+        <div style="padding: 16px; font-size: 11px; color: var(--hint)">
+          Finance Dashboard · 2026
+        </div>
+      </div>
+
+      <!-- main  -->
+      <div class="main" id="mainContent">
+        <!-- Topbar -->
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+            <span class="page-title" id="pageTitle">Overview</span>
+          </div>
+          <div class="topbar-right">
+            <input
+              class="search-box"
+              type="text"
+              placeholder="Search transactions…"
+              id="globalSearch"
+              oninput="handleGlobalSearch(this.value)"
+            />
+            <button class="dark-toggle" onclick="toggleTheme()">◑ Theme</button>
+            <button class="export-btn" onclick="exportCSV()">
+              ↓ Download CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Page Content (rendered by JS) -->
+        <div class="content" id="pageContent"></div>
+      </div>
+    </div>
+
+    <!-- ADD / EDIT MODAL -->
+    <div
+      class="modal-overlay"
+      id="modal"
+      style="display: none"
+      onclick="if (event.target === this) closeModal();"
+    >
+      <div class="modal">
+        <div class="modal-title" id="modalTitle">Add Transaction</div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <input
+            class="form-input"
+            id="fDesc"
+            placeholder="e.g. Grocery shopping"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Amount (₹)</label>
+          <input
+            class="form-input"
+            id="fAmount"
+            type="number"
+            min="1"
+            placeholder="0"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select class="form-input" id="fType">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-input" id="fCat">
+              <option>Food</option>
+              <option>Transport</option>
+              <option>Shopping</option>
+              <option>Health</option>
+              <option>Entertainment</option>
+              <option>Housing</option>
+              <option>Utilities</option>
+              <option>Salary</option>
+              <option>Freelance</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input class="form-input" id="fDate" type="date" />
+        </div>
+
+        <div class="modal-btns">
+          <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button class="btn-save" onclick="saveTransaction()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+      <div class="toast-dot"></div>
+      <span id="toastMsg"></span>
+    </div>
+
+    <!-- pages (order matters) -->
+    <script src="src/js/data.js"></script>
+    <script src="src/js/state.js"></script>
+    <script src="src/js/utils.js"></script>
+    <script src="src/js/charts.js"></script>
+    <script src="src/js/pages/dashboard.js"></script>
+    <script src="src/js/pages/transactions.js"></script>
+    <script src="src/js/pages/insights.js"></script>
+    <script src="src/js/pages/settings.js"></script>
+    <script src="src/js/main.js"></script>
+  </body>
+</html>
